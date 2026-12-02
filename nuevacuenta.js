@@ -20,7 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CHEV, Ico, Tile, Toque, alfa, mezcla, tema } from './inicio';
-import { Plastico, claro } from './cuentas';
+import { CON_PORTADAS, Plastico, claro } from './cuentas';
 import * as ImagePicker from 'expo-image-picker';
 import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 
@@ -121,7 +121,7 @@ export default function NuevaCuenta({ D, ses, portadaGuardada, visible, resultad
   useEffect(() => {
     if (!visible || !D) return;
     setF({ ...D.f, act: '', cupo: D.f.cupo ? String(D.f.cupo) : '' });
-    setPortada(D.portada || portadaGuardada || '');
+    setPortada(CON_PORTADAS ? D.portada || portadaGuardada || '' : '');
     portadaCambio.current = false;
     setPag('main');
     setQ('');
@@ -158,7 +158,7 @@ export default function NuevaCuenta({ D, ses, portadaGuardada, visible, resultad
   // Si la portada llega después de abrir (Firebase tardó), ponerla sin tocar lo demás
   useEffect(() => {
     const p = (D && D.portada) || portadaGuardada;
-    if (visible && p && !portadaCambio.current) setPortada(p);
+    if (CON_PORTADAS && visible && p && !portadaCambio.current) setPortada(p);
   }, [visible, D && D.portada, portadaGuardada]);
   // Si la web no responde al guardar, no dejar la animación colgada
   const esperaT = useRef(null);
@@ -384,7 +384,8 @@ export default function NuevaCuenta({ D, ses, portadaGuardada, visible, resultad
                 ))}
               </View>
 
-              {/* Portada */}
+              {/* Portada (desactivada, ver CON_PORTADAS en cuentas.js) */}
+              {CON_PORTADAS ? (
               <View style={[st.fila, st.sw, { backgroundColor: C.sf, gap: 12 }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: C.ink, fontSize: 16 }}>{(D.T2 && D.T2.portada) || (en ? 'Card cover' : 'Portada de la tarjeta')}</Text>
@@ -405,6 +406,7 @@ export default function NuevaCuenta({ D, ses, portadaGuardada, visible, resultad
                   <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>{(D.T2 && D.T2.elegir) || (en ? 'Choose photo' : 'Elegir foto')}</Text>
                 </Toque>
               </View>
+              ) : null}
 
               {/* Banco */}
               {!ef ? (

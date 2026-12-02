@@ -31,11 +31,15 @@ export function RedLogo({ red, tinta, z = 1 }) {
 }
 export function colorCuenta(it) {
   if (!it) return '#4A63E7';
-  if (it.portada && it.portadaC) return it.portadaC;
+  if (CON_PORTADAS && it.portada && it.portadaC) return it.portadaC;
   if (it.tipo === 'credito' && it.color) return it.color;
   if (it.tipo === 'efectivo') return '#C9A227';
   return (it.tile && css(it.tile.bg, null)) || it.color || '#4A63E7';
 }
+// Portadas (fotos de las tarjetas): desactivadas el 2 dic 2026 porque se perdían.
+// Para volver a activarlas: true aquí y PORTADAS_ON en la web (pubsrc/port.js).
+export const CON_PORTADAS = false;
+
 // Portada elegida por el usuario: llena la tarjeta (girada 90° si la tarjeta está de pie)
 export function Portada({ w, h, src, vertical }) {
   const r = Math.round(Math.min(w, h) * 0.11);
@@ -51,7 +55,7 @@ export function Portada({ w, h, src, vertical }) {
   );
 }
 export function Plastico({ w, h, color, tile, titulo, sub, red, tipoN, abajo, vertical, chip = true, portada }) {
-  if (portada) return <Portada w={w} h={h} src={portada} vertical={vertical} />;
+  if (CON_PORTADAS && portada) return <Portada w={w} h={h} src={portada} vertical={vertical} />;
   const base = css(color, '#4A63E7');
   const tinta = claro(base) ? '#1C1C1E' : '#FFFFFF';
   const suave = claro(base) ? 'rgba(28,28,30,0.62)' : 'rgba(255,255,255,0.78)';
@@ -119,6 +123,8 @@ export default function Cuentas({ data, portadas, visible, onClose, onAdd, onEdi
   const items = useMemo(
     () =>
       (D.items || []).map((x) => {
+        // Portadas desactivadas (2 dic 2026): las tarjetas se ven con su diseño normal
+        if (!CON_PORTADAS) return x.portada ? { ...x, portada: '', portadaC: '' } : x;
         const g = portadas && portadas[x.n];
         return g && !x.portada ? { ...x, portada: g.img, portadaC: x.portadaC || g.c } : x;
       }),
